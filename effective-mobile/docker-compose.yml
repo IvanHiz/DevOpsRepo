@@ -1,0 +1,45 @@
+version: '3.8'
+
+# Список контейнеров
+services:
+  # Первый контейнер Python backend
+  backend:
+    # Собираем Docker образ из папки backend
+    build: ./backend
+    # Имя контейнера берется из переменной в .env файле, если .env нет, используется значение по умолчанию "effective"
+    container_name: ${PROJECT_NAME:-effective}-backend
+    # Подключаем контейнер к сети app-network
+    networks:
+      - app-network
+    # Переменные окружения внутри контейнера
+    environment:
+      # Часовой пояс берётся из TZ в .env файле, если .env нет, используется значение по умолчанию "UTC"
+      - TZ=${TZ:-UTC}
+
+  # Второй сервис - nginx (reverse proxy)
+  nginx:
+    # Используем dockerfile что бы не использовать рут пользователя
+    build: ./nginx
+    #Имя так же берется из переменной в .env 
+    container_name: ${PROJECT_NAME:-effective}-nginx
+    #Внешний порт берётся из NGINX_PORT в .env, eсли .env нет, используется значение по умолчанию 80
+    ports:
+      - "${NGINX_PORT:-80}:80"
+    # Подключаем конфиг nginx
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    # Указываем, что nginx зависит от backend (сначала запустить backend)
+    depends_on:
+      - backend
+    # Подключаем к той же сети
+    networks:
+      - app-network
+    environment:
+      # Часовой пояс как в backend
+      - TZ=${TZ:-UTC}
+
+# Создаём отдельную Docker сеть для наших контейнеров (рекомендация)
+networks:
+  app-network:
+    driver: bridge
+

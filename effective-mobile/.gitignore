@@ -1,0 +1,28 @@
+# Временные файлы редакторов
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Файлы логов
+*.log
+
+# Файлы IDE (редакторов кода)
+.vscode/
+.idea/
+*.code-workspace
+
+# Python кэш-файлы
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Виртуальные окружения Python
+venv/
+env/
+.venv/
+
+# Файлы окружения (не коммитим секреты!)
+.env
+.env.local
